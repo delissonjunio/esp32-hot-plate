@@ -17,6 +17,9 @@ static int     s_scale       = 1;
 static float   s_speed       = 1.0f;
 static bool    s_running     = true;
 
+/* Persisted window position */
+static char s_pos_path[1024] = "";
+
 /* Simulated clock (ms) */
 static uint32_t s_sim_ms     = 0;
 static uint32_t s_last_real  = 0;
@@ -41,6 +44,30 @@ static void enc_push(hal_enc_event_t e) {
 
 /* ------------------------------------------------------------------ */
 
+static void load_window_pos(int *x, int *y) {
+    *x = SDL_WINDOWPOS_CENTERED;
+    *y = SDL_WINDOWPOS_CENTERED;
+    if (s_pos_path[0] == '\0') return;
+    FILE *f = fopen(s_pos_path, "r");
+    if (!f) return;
+    int rx, ry;
+    if (fscanf(f, "%d %d", &rx, &ry) == 2 && ry >= 0)
+        *x = rx, *y = ry;
+    fclose(f);
+}
+
+static void save_window_pos(void) {
+    if (!s_window || s_pos_path[0] == '\0') return;
+    int x, y;
+    SDL_GetWindowPosition(s_window, &x, &y);
+    FILE *f = fopen(s_pos_path, "w");
+    if (!f) return;
+    fprintf(f, "%d %d\n", x, y);
+    fclose(f);
+}
+
+/* ------------------------------------------------------------------ */
+
 void sdl_backend_init(int display_scale, float sim_speed_factor) {
     s_scale = display_scale;
     s_speed = sim_speed_factor;
@@ -51,12 +78,20 @@ void sdl_backend_init(int display_scale, float sim_speed_factor) {
         return;
     }
 
+    char *pref = SDL_GetPrefPath("hot-plate", "hot_plate_sim");
+    if (pref) {
+        snprintf(s_pos_path, sizeof(s_pos_path), "%swindow_pos.txt", pref);
+        SDL_free(pref);
+    }
+
     int win_w = DISPLAY_W * s_scale;
     int win_h = DISPLAY_H * s_scale;
+    int win_x, win_y;
+    load_window_pos(&win_x, &win_y);
 
     s_window = SDL_CreateWindow(
         "ESP32 Hot Plate Sim",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        win_x, win_y,
         win_w, win_h, 0);
     if (!s_window) {
         fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
@@ -86,6 +121,7 @@ void sdl_backend_init(int display_scale, float sim_speed_factor) {
 }
 
 void sdl_backend_shutdown(void) {
+    save_window_pos();
     if (s_texture)  SDL_DestroyTexture(s_texture);
     if (s_renderer) SDL_DestroyRenderer(s_renderer);
     if (s_window)   SDL_DestroyWindow(s_window);
