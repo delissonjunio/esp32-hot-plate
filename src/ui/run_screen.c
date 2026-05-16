@@ -83,10 +83,10 @@ void run_screen_draw(const runner_state_t *rs, float tc1_c, float tc2_c,
     snprintf(buf, sizeof(buf), "SP%.0f", rs->setpoint_c);
     gfx_text(6, 24, buf, COL_YELLOW, COL_BLACK, 1);
 
-    snprintf(buf, sizeof(buf), "T1:%.1f", tc1_c);
+    snprintf(buf, sizeof(buf), "P1:%.1f", tc1_c);
     gfx_text(6 + 6*5 + 4, 24, buf, COL_CYAN, COL_BLACK, 1);
 
-    snprintf(buf, sizeof(buf), "T2:%.1f", tc2_c);
+    snprintf(buf, sizeof(buf), "P2:%.1f", tc2_c);
     gfx_text(6 + 6*5 + 4 + 6*8 + 4, 24, buf, COL_LTGRAY, COL_BLACK, 1);
 
     /* Power bar */
@@ -127,7 +127,8 @@ void run_screen_draw(const runner_state_t *rs, float tc1_c, float tc2_c,
     float tc_avg = (tc1_c + tc2_c) * 0.5f;
     snprintf(buf, sizeof(buf), "%.0f", tc_avg);
     float t_frac = (tc_avg - GRAPH_TEMP_MIN) / (GRAPH_TEMP_MAX - GRAPH_TEMP_MIN);
-    if (t_frac < 0) t_frac = 0; if (t_frac > 1) t_frac = 1;
+    if (t_frac < 0) t_frac = 0;
+    else if (t_frac > 1) t_frac = 1;
     int t_py = GRAPH_Y + GRAPH_H - 1 - (int)(t_frac * (GRAPH_H - 1));
     gfx_text(GRAPH_X + GRAPH_W + 2, t_py - 4, buf, COL_CYAN, COL_DKGRAY, 1);
 

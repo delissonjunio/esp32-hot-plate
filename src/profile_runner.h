@@ -71,7 +71,7 @@ extern int              g_profile_count;
 extern int              g_selected_profile;
 
 void runner_init(pi_controller_t *pi);
-void runner_start(int profile_idx);
+void runner_start(int profile_idx, float start_temp_c);
 void runner_abort(void);
 
 /* Call at control-loop rate (every 100 ms sim-time).

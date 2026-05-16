@@ -25,10 +25,10 @@ void fault_screen_draw(const char *fault_msg, float tc1_c, float tc2_c, float po
 
     /* ---- Live sensor readings ---- */
     char buf[32];
-    snprintf(buf, sizeof(buf), "TC1: %.1f\xB0""C", tc1_c);
+    snprintf(buf, sizeof(buf), "Probe 1: %.1f\xB0""C", tc1_c);
     gfx_text(20, 115, buf, COL_CYAN, COL_BLACK, 1);
 
-    snprintf(buf, sizeof(buf), "TC2: %.1f\xB0""C", tc2_c);
+    snprintf(buf, sizeof(buf), "Probe 2: %.1f\xB0""C", tc2_c);
     gfx_text(20, 128, buf, COL_LTGRAY, COL_BLACK, 1);
 
     snprintf(buf, sizeof(buf), "PWR: %.0f%%", power * 100.0f);

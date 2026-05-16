@@ -41,15 +41,45 @@ static const char *TAG = "hal";
 #ifdef CONFIG_HOTPLATE_STUB_SENSORS
 
 #include "sim/thermal_model.h"
+#include "driver/uart.h"
 
 static thermal_model_t s_thermal;
 static float           s_ssr_duty  = 0.0f;
 static uint8_t         s_fan_pct   = 0;
 static int64_t         s_last_us   = 0;
+static QueueHandle_t   s_enc_queue;
+
+/* Maps UART keypresses to encoder events (same layout as the SDL sim). */
+static void uart_key_task(void *arg) {
+    (void)arg;
+    uart_driver_install(UART_NUM_0, 256, 0, 0, NULL, 0);
+    ESP_LOGI(TAG, "QEMU keys: a/d=left CCW/CW  f=left press  g=left long"
+                  "  j/l=right CCW/CW  k=right press  m=right long  ESC=e-stop");
+    uint8_t ch;
+    for (;;) {
+        if (uart_read_bytes(UART_NUM_0, &ch, 1, portMAX_DELAY) <= 0) continue;
+        hal_enc_event_t ev = ENC_NONE;
+        switch (ch) {
+            case 'a':   ev = ENC_LEFT_CCW;    break;
+            case 'd':   ev = ENC_LEFT_CW;     break;
+            case 'f':   ev = ENC_LEFT_PRESS;  break;
+            case 'g':   ev = ENC_LEFT_LONG;   break;
+            case 'j':   ev = ENC_RIGHT_CCW;   break;
+            case 'l':   ev = ENC_RIGHT_CW;    break;
+            case 'k':   ev = ENC_RIGHT_PRESS; break;
+            case 'm':   ev = ENC_RIGHT_LONG;  break;
+            case 0x1b:  ev = ENC_BOTH_LONG;   break;
+            default: break;
+        }
+        if (ev != ENC_NONE) xQueueSend(s_enc_queue, &ev, 0);
+    }
+}
 
 void hal_init(void) {
     thermal_model_init(&s_thermal);
-    s_last_us = esp_timer_get_time();
+    s_last_us   = esp_timer_get_time();
+    s_enc_queue = xQueueCreate(8, sizeof(hal_enc_event_t));
+    xTaskCreate(uart_key_task, "uart_key", 2048, NULL, 5, NULL);
     ESP_LOGI(TAG, "HAL init (stub sensors)");
 }
 
@@ -77,7 +107,11 @@ void hal_fan_set_pct(uint8_t pct) { s_fan_pct  = pct;  }
 void hal_buzzer_on(uint16_t freq_hz)  { (void)freq_hz; }
 void hal_buzzer_off(void) {}
 
-hal_enc_event_t hal_enc_poll(void) { return ENC_NONE; }
+hal_enc_event_t hal_enc_poll(void) {
+    hal_enc_event_t ev = ENC_NONE;
+    xQueueReceive(s_enc_queue, &ev, 0);
+    return ev;
+}
 
 #else /* ============================================================ */
 /*  HARDWARE MODE — real ESP-IDF peripheral drivers                   */

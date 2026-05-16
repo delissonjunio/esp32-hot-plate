@@ -42,9 +42,11 @@ static char s_fault_msg[48];
 /* ------------------------------------------------------------------ */
 
 void app_start_run(void) {
+    sensor_reading_t sr;
+    sensor_read(&sr);
     safety_reset();
     pi_init(&s_pi, 0.8f, 0.05f);
-    runner_start(g_selected_profile);
+    runner_start(g_selected_profile, sr.avg_c);
     run_screen_reset();
     s_screen = SCREEN_RUN;
 }
@@ -78,6 +80,15 @@ static uint32_t s_last_ctrl_ms   = 0;
 static uint32_t s_last_render_ms = 0;
 static uint32_t s_last_sample_ms = 0;
 
+char KEYBOARD_MAPPING[] = \
+   "  A / D        Left encoder CCW / CW\n"
+   "  F            Left encoder press\n"
+   "  G            Left encoder long-press\n"
+   "  Left / Right Right encoder CCW / CW\n"
+   "  Up           Right encoder press\n"
+   "  Down         Right encoder long-press\n"
+   "  Escape       Both encoders long (E-STOP)\n";
+
 /* ------------------------------------------------------------------ */
 
 static void parse_args(int argc, char **argv) {
@@ -91,16 +102,13 @@ static void parse_args(int argc, char **argv) {
                    "  --speed=N   simulation speed multiplier (default 5)\n"
                    "  --scale=N   display pixel scale 1 or 2 (default 2)\n"
                    "\nKeyboard mapping:\n"
-                   "  A / D        Left encoder CCW / CW\n"
-                   "  F            Left encoder press\n"
-                   "  G            Left encoder long-press\n"
-                   "  Left / Right Right encoder CCW / CW\n"
-                   "  Up           Right encoder press\n"
-                   "  Down         Right encoder long-press\n"
-                   "  Escape       Both encoders long (E-STOP)\n");
+                   );
+            printf("%s", KEYBOARD_MAPPING);
             exit(0);
         }
     }
+    printf("Keyboard mapping:\n");
+    printf("%s", KEYBOARD_MAPPING);
     if (g_display_scale < 1) g_display_scale = 1;
     if (g_display_scale > 4) g_display_scale = 4;
 }
@@ -126,7 +134,7 @@ int main(int argc, char **argv) {
 
         /* ---- Control loop (every 100 ms sim-time) ---- */
         if (now - s_last_ctrl_ms >= CONTROL_INTERVAL_MS) {
-            float dt_s = (now - s_last_ctrl_ms) / 1000.0f;
+            const float dt_s = (now - s_last_ctrl_ms) / 1000.0f;
             s_last_ctrl_ms = now;
 
             sensor_reading_t sr;

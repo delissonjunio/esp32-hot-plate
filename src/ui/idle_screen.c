@@ -19,13 +19,13 @@ void idle_screen_draw(float tc1_c, float tc2_c, int selected_profile, int profil
 
     /* ---- Live temperatures ---- */
     char buf[32];
-    gfx_text(8, 26, "TC1:", COL_LTGRAY, COL_BLACK, 1);
+    gfx_text(8, 26, "Probe 1:", COL_LTGRAY, COL_BLACK, 1);
     snprintf(buf, sizeof(buf), "%.1f\xB0""C", tc1_c);
-    gfx_text(8 + 6*4 + 2, 26, buf, COL_CYAN, COL_BLACK, 1);
+    gfx_text(8 + 6*8 + 2, 26, buf, COL_CYAN, COL_BLACK, 1);
 
-    gfx_text(GFX_W/2 + 8, 26, "TC2:", COL_LTGRAY, COL_BLACK, 1);
+    gfx_text(GFX_W/2 + 8, 26, "Probe 2:", COL_LTGRAY, COL_BLACK, 1);
     snprintf(buf, sizeof(buf), "%.1f\xB0""C", tc2_c);
-    gfx_text(GFX_W/2 + 8 + 6*4 + 2, 26, buf, COL_CYAN, COL_BLACK, 1);
+    gfx_text(GFX_W/2 + 8 + 6*8 + 2, 26, buf, COL_CYAN, COL_BLACK, 1);
 
     /* ---- Separator ---- */
     gfx_hline(0, 40, GFX_W, COL_GRAY);

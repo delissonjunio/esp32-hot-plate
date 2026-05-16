@@ -143,8 +143,14 @@ void gfx_fill_rect(int x, int y, int w, int h, uint16_t colour) {
 /* ------------------------------------------------------------------ */
 
 void gfx_char(int x, int y, char c, uint16_t fg, uint16_t bg, int scale) {
-    if (c < 0x20 || c > 0x7E) c = '?';
-    const uint8_t *glyph = s_font6x8[(uint8_t)(c - 0x20)];
+    static const uint8_t deg[6] = {0x02, 0x05, 0x05, 0x02, 0x00, 0x00};
+    const uint8_t *glyph;
+    if ((uint8_t)c == 0xB0) {
+        glyph = deg;
+    } else {
+        if (c < 0x20 || c > 0x7E) c = '?';
+        glyph = s_font6x8[(uint8_t)(c - 0x20)];
+    }
     for (int col = 0; col < 6; col++) {
         uint8_t bits = (col < 5) ? glyph[col] : 0;
         for (int row = 0; row < 8; row++) {

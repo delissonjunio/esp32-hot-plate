@@ -45,7 +45,14 @@ Requires [espressif/qemu](https://github.com/espressif/qemu) (`qemu-system-riscv
 ```bash
 cd firmware
 idf.py build
-idf.py merge-bin -o build/flash.bin
+cd build
+esptool.py \
+  --chip esp32c3 merge_bin \
+  --fill-flash-size 4MB \
+  -o flash.bin \
+  0x0 bootloader/bootloader.bin \
+  0x8000 partition_table/partition-table.bin \
+  0x10000 hot_plate.bin 2>&1
 qemu-system-riscv32 -nographic -machine esp32c3 \
   -drive file=build/flash.bin,if=mtd,format=raw
 ```
@@ -55,5 +62,21 @@ With stub sensors enabled the control loop runs fully. UART output appears on st
 ```
 I (500) main: phase=PREHEAT    T1= 38.2  T2= 37.8  SP= 42.5  pwr= 85%  t=5s
 ```
+
+#### Keyboard input
+
+Type characters directly in the terminal to drive the encoder inputs:
+
+| Key | Action |
+|-----|--------|
+| `a` / `d` | Left encoder CCW / CW (navigate profiles) |
+| `f` | Left encoder press (select) |
+| `g` | Left encoder long-press |
+| `j` / `l` | Right encoder CCW / CW (adjust values) |
+| `k` | Right encoder press (start / confirm) |
+| `m` | Right encoder long-press |
+| `ESC` | Both-long (emergency stop) |
+
+These match the SDL sim's key layout where possible. The UART driver prints the keymap once on startup.
 
 Press `Ctrl-A X` to quit QEMU.

@@ -97,13 +97,13 @@ void runner_init(pi_controller_t *pi) {
     s_state.phase = PHASE_IDLE;
 }
 
-void runner_start(int profile_idx) {
+void runner_start(int profile_idx, float start_temp_c) {
     if (profile_idx < 0 || profile_idx >= g_profile_count) return;
     s_prof = &g_profiles[profile_idx];
     pi_reset(s_pi);
     memset(&s_state, 0, sizeof(s_state));
     s_state.phase      = PHASE_PREHEAT;
-    s_state.setpoint_c = s_prof->phase.preheat_target_c * 0.0f; /* start from ambient */
+    s_state.setpoint_c = start_temp_c;
 }
 
 void runner_abort(void) {
