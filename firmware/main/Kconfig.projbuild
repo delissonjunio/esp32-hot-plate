@@ -1,0 +1,13 @@
+menu "Hot Plate"
+
+config HOTPLATE_STUB_SENSORS
+    bool "Stub sensors with software thermal model (for QEMU / bench testing)"
+    default n
+    help
+        When enabled, hal_tc_read() returns values from a software thermal
+        model (the same one used by the SDL desktop sim) instead of making
+        real SPI transactions to the MAX31855 modules.  Also stubs out the
+        SSR and fan HAL calls to drive the model instead of GPIO.
+        Enable this in sdkconfig.defaults when building for QEMU.
+
+endmenu

@@ -1,0 +1,21 @@
+# Target
+CONFIG_IDF_TARGET="esp32c3"
+
+# Disable wireless — not a networked device
+CONFIG_ESP_WIFI_ENABLED=n
+CONFIG_BT_ENABLED=n
+CONFIG_ESP_COEX_ENABLED=n
+
+# 1 kHz tick for precise 100 ms control loop timing
+CONFIG_FREERTOS_HZ=1000
+
+# Stack for app_main task
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# Enable stub sensors so the control loop runs under QEMU.
+# Remove this line when building for real hardware.
+CONFIG_HOTPLATE_STUB_SENSORS=y
+
+# Flash / partition defaults
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
